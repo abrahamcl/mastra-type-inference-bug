@@ -12,20 +12,6 @@ workflow.then(incompatibleStep); // ❌ type error: `extra` not provided by work
 
 No type error is raised. The call is silently accepted.
 
-## Root cause
-
-The `then()` signature uses a conditional type to constrain the step's input:
-
-```ts
-then<TStepInput>(
-  step: Step<TPrevSchema extends TStepInput ? TStepInput : TPrevSchema>
-): ...
-```
-
-TypeScript defers this conditional during inference and falls back to
-`TPrevSchema` as the expected input type. Because `{ prompt, extra }` is
-structurally assignable to `{ prompt }`, no error is raised.
-
 ## Steps to reproduce
 
 ```bash
