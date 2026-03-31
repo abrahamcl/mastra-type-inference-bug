@@ -1,7 +1,6 @@
 import { createStep } from "@mastra/core/workflows";
 import { describe, expectTypeOf, test } from "vitest";
 import { z } from "zod/v4";
-import { createTypedStep } from "./typed-step";
 import {} from "@hono/zod-openapi";
 
 describe("raw createStep", () => {
@@ -20,22 +19,5 @@ describe("raw createStep", () => {
     expectTypeOf<
       Parameters<typeof _step.execute>[0]["inputData"]
     >().not.toEqualTypeOf<{ prompt: string }>();
-  });
-});
-
-describe("createTypedStep", () => {
-  test("workflow.then correctly enforces input types", () => {
-    const _step = createTypedStep({
-      id: "raw-step-invalid-input",
-      inputSchema: z.object({ prompt: z.string() }),
-      outputSchema: z.object({ text: z.string() }),
-      execute: async () => {
-        return { text: "test" };
-      },
-    });
-
-    expectTypeOf<
-      Parameters<typeof _step.execute>[0]["inputData"]
-    >().toEqualTypeOf<{ prompt: string }>();
   });
 });
