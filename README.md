@@ -1,32 +1,29 @@
-# Bug: `workflow.then()` silently accepts incompatible step inputSchemas
+# Mastra type-safety bugs when `@hono/zod-openapi` is present
 
-Minimal reproduction for a type-safety hole in `@mastra/core`'s `Workflow.then()`.
+Minimal reproduction for several type-safety holes in `@mastra/core` that appear when `@hono/zod-openapi` is in the same TypeScript program.
 
-## Expected behaviour
+## The problem
 
-```ts
-workflow.then(incompatibleStep); // ❌ type error: `extra` not provided by workflow
-```
+Raw Mastra helper inference is sensitive to the surrounding TypeScript program context. In a small isolated TS program, raw Mastra typing works as expected. But when `@hono/zod-openapi` types are present in the same TS program, several type checks silently break:
 
-## Actual behaviour
+1. **`createStep`** — `inputData` and output types are not inferred from schemas.
+2. **`createWorkflow` / `workflow.then()`** — incompatible steps are silently accepted (e.g. a step requiring `{ prompt, extra }` is chained to a workflow that only provides `{ prompt }`).
+3. **`createTool`** — `requestContextSchema` is not enforced; `execute` accepts an empty object for context even when a schema is defined.
 
-No type error is raised. The call is silently accepted.
+Each test file imports `@hono/zod-openapi` (as a bare side-effect import) to trigger the bug.
 
-## Steps to reproduce
+## Reproducing
 
 ```bash
-npm install
-npm run typecheck
+pnpm install
+pnpm test
 ```
 
-`tsc` exits 0 — no error for the incompatible step. The `@ts-expect-error`
-directive in `src/repro.ts` will itself become a type error once the bug is
-fixed (unused `@ts-expect-error`), making the fix detectable automatically.
+The tests are type-level only (vitest `test-d.ts` files). They pass today because they assert the **buggy** behaviour. Once Mastra fixes the underlying inference issues, the tests will start failing — specifically, the lines that currently type-check without error will begin erroring, and the `@ts-expect-error` / `.not.toEqualTypeOf` assertions will become stale.
 
 ## Environment
 
-- Node: 25.8.1
-- npm: 11.11.0
-- OS: macOS 25.3.0
-- `@mastra/core`: ^1.15.0
+- `@mastra/core`: 1.16.0
+- `@hono/zod-openapi`: ^1.2.4
 - TypeScript: ^5.7.0
+- zod: ^4.0.0
