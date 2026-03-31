@@ -1,14 +1,15 @@
-import { RequestContext } from '@mastra/core/request-context';
-import { createTool } from '@mastra/core/tools';
-import { describe, test } from 'vitest';
-import { z } from 'zod/v4';
-import { createTypedTool } from './typed-tool';
+import { RequestContext } from "@mastra/core/request-context";
+import { createTool } from "@mastra/core/tools";
+import { describe, test } from "vitest";
+import { z } from "zod/v4";
+import { createTypedTool } from "./typed-tool";
+import {} from "@hono/zod-openapi";
 
-describe('raw createTool', () => {
-  test('BUG: accepts empty object for context when requestContextSchema is defined', () => {
+describe("raw createTool", () => {
+  test("BUG: accepts empty object for context when requestContextSchema is defined", () => {
     const tool = createTool({
-      id: 'raw-tool',
-      description: 'Raw tool typing check',
+      id: "raw-tool",
+      description: "Raw tool typing check",
       requestContextSchema: z.object({
         patientId: z.string(),
       }),
@@ -22,11 +23,11 @@ describe('raw createTool', () => {
   });
 });
 
-describe('createTypedTool', () => {
-  test('rejects RequestContext that does not match the schema shape', () => {
+describe("createTypedTool", () => {
+  test("rejects RequestContext that does not match the schema shape", () => {
     const tool = createTypedTool({
-      id: 'typed-tool',
-      description: 'Typed tool typing check',
+      id: "typed-tool",
+      description: "Typed tool typing check",
       requestContextSchema: z.object({
         patientId: z.string(),
       }),
@@ -37,14 +38,14 @@ describe('createTypedTool', () => {
     tool.execute?.(
       {},
       // @ts-expect-error: requestContext is required and must match the schema shape.
-      { requestContext: new RequestContext([['test', '123']]) }
+      { requestContext: new RequestContext([["test", "123"]]) },
     );
   });
 
-  test('rejects empty context when requestContextSchema is defined', () => {
+  test("rejects empty context when requestContextSchema is defined", () => {
     const tool = createTypedTool({
-      id: 'typed-tool-empty-context',
-      description: 'Typed tool typing check',
+      id: "typed-tool-empty-context",
+      description: "Typed tool typing check",
       requestContextSchema: z.object({
         patientId: z.string(),
       }),
@@ -54,7 +55,7 @@ describe('createTypedTool', () => {
     tool.execute?.(
       {},
       // @ts-expect-error: context cannot be an empty object when requestContextSchema is defined.
-      {}
+      {},
     );
   });
 });

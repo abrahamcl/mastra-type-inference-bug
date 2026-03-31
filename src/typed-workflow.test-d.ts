@@ -1,13 +1,14 @@
-import { createStep, createWorkflow } from '@mastra/core/workflows';
-import { describe, test } from 'vitest';
-import { z } from 'zod/v4';
-import { createTypedStep } from './typed-step';
-import { createTypedWorkflow } from './typed-workflow';
+import { createStep, createWorkflow } from "@mastra/core/workflows";
+import { describe, test } from "vitest";
+import { z } from "zod/v4";
+import { createTypedStep } from "./typed-step";
+import { createTypedWorkflow } from "./typed-workflow";
+import {} from "@hono/zod-openapi";
 
-describe('raw createWorkflow', () => {
-  test('BUG: does not reject incompatible steps in full Hermes TS program', () => {
+describe("raw createWorkflow", () => {
+  test("BUG: does not reject incompatible steps in full Hermes TS program", () => {
     const step = createStep({
-      id: 'raw-incompatible',
+      id: "raw-incompatible",
       inputSchema: z.object({ prompt: z.string(), extra: z.number() }),
       outputSchema: z.object({ text: z.string() }),
       execute: async ({ inputData }) => ({
@@ -16,7 +17,7 @@ describe('raw createWorkflow', () => {
     });
 
     const workflow = createWorkflow({
-      id: 'raw-workflow-incompatible',
+      id: "raw-workflow-incompatible",
       inputSchema: z.object({ prompt: z.string() }),
       outputSchema: z.object({ text: z.string() }),
     });
@@ -28,17 +29,17 @@ describe('raw createWorkflow', () => {
   });
 });
 
-describe('createTypedWorkflow', () => {
-  test('accepts compatible steps', () => {
+describe("createTypedWorkflow", () => {
+  test("accepts compatible steps", () => {
     const step = createTypedStep({
-      id: 'typed-compatible',
+      id: "typed-compatible",
       inputSchema: z.object({ prompt: z.string() }),
       outputSchema: z.object({ text: z.string() }),
       execute: async ({ inputData }) => ({ text: inputData.prompt }),
     });
 
     const workflow = createTypedWorkflow({
-      id: 'typed-workflow',
+      id: "typed-workflow",
       inputSchema: z.object({ prompt: z.string() }),
       outputSchema: z.object({ text: z.string() }),
     });
@@ -46,9 +47,9 @@ describe('createTypedWorkflow', () => {
     workflow.then(step);
   });
 
-  test('rejects incompatible steps even in full Hermes TS program', () => {
+  test("rejects incompatible steps even in full Hermes TS program", () => {
     const step = createTypedStep({
-      id: 'typed-incompatible',
+      id: "typed-incompatible",
       inputSchema: z.object({ prompt: z.string(), extra: z.number() }),
       outputSchema: z.object({ text: z.string() }),
       execute: async ({ inputData }) => ({
@@ -57,7 +58,7 @@ describe('createTypedWorkflow', () => {
     });
 
     const workflow = createTypedWorkflow({
-      id: 'typed-workflow-incompatible',
+      id: "typed-workflow-incompatible",
       inputSchema: z.object({ prompt: z.string() }),
       outputSchema: z.object({ text: z.string() }),
     });
